@@ -7,6 +7,10 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # weekly rebuild on a fresh nginx:alpine, so OS-package fixes (busybox,
+  # openssl, libxml2, ...) land without waiting for a content change
+  schedule:
+    - cron: "17 4 * * 1"
 
 env:
   REGISTRY: ghcr.io
@@ -44,6 +48,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
+          pull: true
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
